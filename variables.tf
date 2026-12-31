@@ -19,6 +19,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.mssql_managed_instance_lookup : (
+        can(regex("^[0-9a-z]([-0-9a-z]{0,61}[0-9a-z])?$", v.name))
+      )
+    ])
+    error_message = "can contain only lowercase letters, numbers, and '-', but can't start or end with '-' or have more than 63 characters"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.mssql_managed_instance_lookup : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -48,6 +56,5 @@ EOT
     ])
     error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
   }
-  # Note: 1 additional provider-side validator is enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
